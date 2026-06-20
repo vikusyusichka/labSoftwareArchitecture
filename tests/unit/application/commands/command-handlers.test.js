@@ -13,7 +13,7 @@ const {
     CreateSessionCommandHandler,
   } = require('../../../../src/modules/core/application/commands/sessions');
   
-  const { UserFactory, StudentFactory, SessionFactory } = require('../../../../src/domain/factories');
+  const { UserFactory, StudentFactory, SessionFactory } = require('../../../../src/modules/core/domain/factories');
   const User = require('../../../../src/modules/core/domain/entities/User');
   const Student = require('../../../../src/modules/core/domain/entities/Student');
   const Session = require('../../../../src/modules/core/domain/entities/Session');

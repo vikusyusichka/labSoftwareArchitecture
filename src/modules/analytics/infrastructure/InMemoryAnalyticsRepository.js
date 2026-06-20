@@ -29,6 +29,15 @@ class InMemoryAnalyticsRepository {
     this.processedActivities.add(activityId);
   }
 
+  async tryMarkProcessed(activityId) {
+    if (this.processedActivities.has(activityId)) {
+      return false;
+    }
+
+    this.processedActivities.add(activityId);
+    return true;
+  }
+
   async clear() {
     this.projections.clear();
     this.processedActivities.clear();

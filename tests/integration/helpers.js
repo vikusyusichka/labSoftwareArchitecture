@@ -1,6 +1,6 @@
 const request = require('supertest');
-const createApp = require('../../src/modules/core/app');
-const { createDependencies } = require('../../src/modules/core/app');
+const createApp = require('../../src/app');
+const { createDependencies } = require('../../src/app');
 const Session = require('../../src/modules/core/domain/entities/Session');
 
 function createTestContext() {

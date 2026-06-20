@@ -7,7 +7,9 @@ class RecordStudentCreatedAnalyticsHandler {
     async handle(coreEvent) {
       const activity = this.coreEventAcl.toStudentCreatedActivity(coreEvent);
   
-      if (await this.analyticsRepository.hasProcessed(activity.activityId)) {
+      const shouldProcess = await this.analyticsRepository.tryMarkProcessed(activity.activityId);
+  
+      if (!shouldProcess) {
         return;
       }
   
@@ -16,7 +18,6 @@ class RecordStudentCreatedAnalyticsHandler {
       projection.recordStudentCreated(activity);
   
       await this.analyticsRepository.save(projection);
-      await this.analyticsRepository.markProcessed(activity.activityId);
     }
   }
   
