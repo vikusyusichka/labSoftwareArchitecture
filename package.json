@@ -1,7 +1,7 @@
 {
     "name": "tutorflow-management-portal-api",
     "version": "1.0.0",
-    "description": "TutorFlow REST API with layered architecture, CQS and sync/async component communication.",
+    "description": "TutorFlow modular monolith with layered architecture, CQS, events and analytics module.",
     "main": "src/server.js",
     "scripts": {
       "start": "node src/server.js",
@@ -10,6 +10,7 @@
       "test:domain": "jest tests/unit/domain --runInBand",
       "test:commands": "jest tests/unit/application/commands --runInBand",
       "test:communication": "jest tests/unit/communication --runInBand",
+      "test:modular": "jest tests/unit/modular --runInBand",
       "test:integration": "jest tests/integration --runInBand"
     },
     "keywords": [
@@ -18,6 +19,7 @@
       "crud",
       "cqs",
       "events",
+      "modular-monolith",
       "architecture"
     ],
     "author": "",
