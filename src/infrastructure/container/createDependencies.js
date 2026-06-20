@@ -8,10 +8,16 @@ const InMemoryUserReadRepository = require('../persistence/read-repositories/InM
 const InMemoryStudentReadRepository = require('../persistence/read-repositories/InMemoryStudentReadRepository');
 const InMemorySessionReadRepository = require('../persistence/read-repositories/InMemorySessionReadRepository');
 
+const InProcessEventBus = require('../events/InProcessEventBus');
+
 const BcryptPasswordHasher = require('../security/BcryptPasswordHasher');
 const JwtTokenService = require('../security/JwtTokenService');
 
-const { InMemoryNotificationService } = require('../../notifications');
+const {
+  InMemoryNotificationService,
+  NotificationEventSubscriber,
+} = require('../../notifications');
+
 const { UserFactory, StudentFactory, SessionFactory } = require('../../domain/factories');
 
 const {
@@ -57,6 +63,8 @@ function createDependencies(overrides = {}) {
   const studentReadRepository = overrides.studentReadRepository || new InMemoryStudentReadRepository(database);
   const sessionReadRepository = overrides.sessionReadRepository || new InMemorySessionReadRepository(database);
 
+  const eventBus = overrides.eventBus || new InProcessEventBus();
+
   const passwordHasher = overrides.passwordHasher || new BcryptPasswordHasher();
   const tokenService = overrides.tokenService || new JwtTokenService();
 
@@ -84,6 +92,7 @@ function createDependencies(overrides = {}) {
     createStudentCommandHandler: new CreateStudentCommandHandler({
       studentFactory,
       studentRepository,
+      eventBus,
     }),
 
     updateStudentCommandHandler: new UpdateStudentCommandHandler({
@@ -143,6 +152,13 @@ function createDependencies(overrides = {}) {
     }),
   };
 
+  const notificationEventSubscriber = new NotificationEventSubscriber({
+    eventBus,
+    notificationService,
+  });
+
+  notificationEventSubscriber.register();
+
   return {
     database,
 
@@ -158,6 +174,8 @@ function createDependencies(overrides = {}) {
       sessionReadRepository,
     },
 
+    eventBus,
+
     services: {
       passwordHasher,
     },
@@ -172,6 +190,7 @@ function createDependencies(overrides = {}) {
 
     notifications: {
       notificationService,
+      notificationEventSubscriber,
     },
 
     commandHandlers,
