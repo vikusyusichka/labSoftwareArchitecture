@@ -108,6 +108,7 @@ function createDependencies(overrides = {}) {
       sessionFactory,
       sessionRepository,
       notificationService,
+      eventBus,
     }),
 
     updateSessionCommandHandler: new UpdateSessionCommandHandler({

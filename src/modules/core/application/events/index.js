@@ -1,3 +1,4 @@
 module.exports = {
-    StudentCreatedEvent: require('./StudentCreatedEvent'),
-  };
+  StudentCreatedEvent: require('./StudentCreatedEvent'),
+  SessionScheduledEvent: require('./SessionScheduledEvent'),
+};
