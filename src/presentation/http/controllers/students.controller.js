@@ -1,25 +1,35 @@
 const express = require('express');
-const { serializeStudent } = require('../serializers/student.serializer');
+const {
+  CreateStudentCommand,
+  UpdateStudentCommand,
+  DeleteStudentCommand,
+} = require('../../../application/commands/students');
+const {
+  ListStudentsQuery,
+  GetStudentQuery,
+} = require('../../../application/queries/students');
 
 function createStudentsRouter({
-  createStudentUseCase,
-  listStudentsUseCase,
-  getStudentUseCase,
-  updateStudentUseCase,
-  deleteStudentUseCase,
+  createStudentCommandHandler,
+  updateStudentCommandHandler,
+  deleteStudentCommandHandler,
+  listStudentsQueryHandler,
+  getStudentQueryHandler,
 }) {
   const router = express.Router();
 
   router.post('/', async (req, res, next) => {
     try {
-      const { student } = await createStudentUseCase.execute({
+      const command = new CreateStudentCommand({
         tutorId: req.user.id,
         fullName: req.body.fullName,
         subject: req.body.subject,
         email: req.body.email,
       });
 
-      return res.status(201).json({ student: serializeStudent(student) });
+      const result = await createStudentCommandHandler.execute(command);
+
+      return res.status(201).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -27,8 +37,13 @@ function createStudentsRouter({
 
   router.get('/', async (req, res, next) => {
     try {
-      const { students } = await listStudentsUseCase.execute({ tutorId: req.user.id });
-      return res.status(200).json({ students: students.map(serializeStudent) });
+      const query = new ListStudentsQuery({
+        tutorId: req.user.id,
+      });
+
+      const result = await listStudentsQueryHandler.execute(query);
+
+      return res.status(200).json(result);
     } catch (error) {
       return next(error);
     }
@@ -36,12 +51,14 @@ function createStudentsRouter({
 
   router.get('/:id', async (req, res, next) => {
     try {
-      const { student } = await getStudentUseCase.execute({
+      const query = new GetStudentQuery({
         id: req.params.id,
         tutorId: req.user.id,
       });
 
-      return res.status(200).json({ student: serializeStudent(student) });
+      const result = await getStudentQueryHandler.execute(query);
+
+      return res.status(200).json(result);
     } catch (error) {
       return next(error);
     }
@@ -49,13 +66,15 @@ function createStudentsRouter({
 
   router.patch('/:id', async (req, res, next) => {
     try {
-      const { student } = await updateStudentUseCase.execute({
+      const command = new UpdateStudentCommand({
         id: req.params.id,
         tutorId: req.user.id,
         updates: req.body,
       });
 
-      return res.status(200).json({ student: serializeStudent(student) });
+      const result = await updateStudentCommandHandler.execute(command);
+
+      return res.status(200).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -63,10 +82,12 @@ function createStudentsRouter({
 
   router.delete('/:id', async (req, res, next) => {
     try {
-      await deleteStudentUseCase.execute({
+      const command = new DeleteStudentCommand({
         id: req.params.id,
         tutorId: req.user.id,
       });
+
+      await deleteStudentCommandHandler.execute(command);
 
       return res.status(204).send();
     } catch (error) {

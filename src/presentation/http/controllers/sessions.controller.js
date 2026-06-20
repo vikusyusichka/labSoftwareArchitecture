@@ -1,19 +1,28 @@
 const express = require('express');
-const { serializeSession } = require('../serializers/session.serializer');
+const {
+  CreateSessionCommand,
+  UpdateSessionCommand,
+  ChangeSessionStatusCommand,
+  DeleteSessionCommand,
+} = require('../../../application/commands/sessions');
+const {
+  ListSessionsQuery,
+  GetSessionQuery,
+} = require('../../../application/queries/sessions');
 
 function createSessionsRouter({
-  createSessionUseCase,
-  listSessionsUseCase,
-  getSessionUseCase,
-  updateSessionUseCase,
-  changeSessionStatusUseCase,
-  deleteSessionUseCase,
+  createSessionCommandHandler,
+  updateSessionCommandHandler,
+  changeSessionStatusCommandHandler,
+  deleteSessionCommandHandler,
+  listSessionsQueryHandler,
+  getSessionQueryHandler,
 }) {
   const router = express.Router();
 
   router.post('/', async (req, res, next) => {
     try {
-      const { session } = await createSessionUseCase.execute({
+      const command = new CreateSessionCommand({
         tutorId: req.user.id,
         studentId: req.body.studentId,
         startsAt: req.body.startsAt,
@@ -21,7 +30,9 @@ function createSessionsRouter({
         topic: req.body.topic,
       });
 
-      return res.status(201).json({ session: serializeSession(session) });
+      const result = await createSessionCommandHandler.execute(command);
+
+      return res.status(201).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -29,12 +40,14 @@ function createSessionsRouter({
 
   router.get('/', async (req, res, next) => {
     try {
-      const { sessions } = await listSessionsUseCase.execute({
+      const query = new ListSessionsQuery({
         tutorId: req.user.id,
         studentId: req.query.studentId,
       });
 
-      return res.status(200).json({ sessions: sessions.map(serializeSession) });
+      const result = await listSessionsQueryHandler.execute(query);
+
+      return res.status(200).json(result);
     } catch (error) {
       return next(error);
     }
@@ -42,12 +55,14 @@ function createSessionsRouter({
 
   router.get('/:id', async (req, res, next) => {
     try {
-      const { session } = await getSessionUseCase.execute({
+      const query = new GetSessionQuery({
         id: req.params.id,
         tutorId: req.user.id,
       });
 
-      return res.status(200).json({ session: serializeSession(session) });
+      const result = await getSessionQueryHandler.execute(query);
+
+      return res.status(200).json(result);
     } catch (error) {
       return next(error);
     }
@@ -55,13 +70,15 @@ function createSessionsRouter({
 
   router.patch('/:id', async (req, res, next) => {
     try {
-      const { session } = await updateSessionUseCase.execute({
+      const command = new UpdateSessionCommand({
         id: req.params.id,
         tutorId: req.user.id,
         updates: req.body,
       });
 
-      return res.status(200).json({ session: serializeSession(session) });
+      const result = await updateSessionCommandHandler.execute(command);
+
+      return res.status(200).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -69,13 +86,15 @@ function createSessionsRouter({
 
   router.patch('/:id/status', async (req, res, next) => {
     try {
-      const { session } = await changeSessionStatusUseCase.execute({
+      const command = new ChangeSessionStatusCommand({
         id: req.params.id,
         tutorId: req.user.id,
         status: req.body.status,
       });
 
-      return res.status(200).json({ session: serializeSession(session) });
+      const result = await changeSessionStatusCommandHandler.execute(command);
+
+      return res.status(200).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -83,10 +102,12 @@ function createSessionsRouter({
 
   router.delete('/:id', async (req, res, next) => {
     try {
-      await deleteSessionUseCase.execute({
+      const command = new DeleteSessionCommand({
         id: req.params.id,
         tutorId: req.user.id,
       });
+
+      await deleteSessionCommandHandler.execute(command);
 
       return res.status(204).send();
     } catch (error) {

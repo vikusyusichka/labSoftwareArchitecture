@@ -1,18 +1,25 @@
 const express = require('express');
-const { serializeUser } = require('../serializers/user.serializer');
+const {
+  RegisterTutorCommand,
+} = require('../../../application/commands/auth');
+const {
+  LoginTutorQuery,
+} = require('../../../application/queries/auth');
 
-function createAuthRouter({ registerTutorUseCase, loginTutorUseCase, requireAuth }) {
+function createAuthRouter({ registerTutorCommandHandler, loginTutorQueryHandler, requireAuth }) {
   const router = express.Router();
 
   router.post('/register', async (req, res, next) => {
     try {
-      const { user } = await registerTutorUseCase.execute({
+      const command = new RegisterTutorCommand({
         email: req.body.email,
         password: req.body.password,
         fullName: req.body.fullName,
       });
 
-      return res.status(201).json({ user: serializeUser(user) });
+      const result = await registerTutorCommandHandler.execute(command);
+
+      return res.status(201).json({ id: result.id });
     } catch (error) {
       return next(error);
     }
@@ -20,19 +27,21 @@ function createAuthRouter({ registerTutorUseCase, loginTutorUseCase, requireAuth
 
   router.post('/login', async (req, res, next) => {
     try {
-      const { token, user } = await loginTutorUseCase.execute({
+      const query = new LoginTutorQuery({
         email: req.body.email,
         password: req.body.password,
       });
 
-      return res.status(200).json({ token, user: serializeUser(user) });
+      const result = await loginTutorQueryHandler.execute(query);
+
+      return res.status(200).json(result);
     } catch (error) {
       return next(error);
     }
   });
 
   router.get('/me', requireAuth, async (req, res) => {
-    return res.status(200).json({ user: serializeUser(req.user) });
+    return res.status(200).json({ user: req.user });
   });
 
   return router;

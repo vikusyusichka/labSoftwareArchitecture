@@ -7,9 +7,10 @@ const errorMiddleware = require('./errors/error.middleware');
 
 function createHttpApp(dependencies) {
   const app = express();
+
   const requireAuth = createAuthMiddleware({
     tokenService: dependencies.tokenService,
-    getCurrentUserUseCase: dependencies.useCases.getCurrentUserUseCase,
+    getCurrentUserQueryHandler: dependencies.queryHandlers.getCurrentUserQueryHandler,
   });
 
   app.use(express.json());
@@ -19,26 +20,26 @@ function createHttpApp(dependencies) {
   });
 
   app.use('/api/auth', createAuthRouter({
-    registerTutorUseCase: dependencies.useCases.registerTutorUseCase,
-    loginTutorUseCase: dependencies.useCases.loginTutorUseCase,
+    registerTutorCommandHandler: dependencies.commandHandlers.registerTutorCommandHandler,
+    loginTutorQueryHandler: dependencies.queryHandlers.loginTutorQueryHandler,
     requireAuth,
   }));
 
   app.use('/api/students', requireAuth, createStudentsRouter({
-    createStudentUseCase: dependencies.useCases.createStudentUseCase,
-    listStudentsUseCase: dependencies.useCases.listStudentsUseCase,
-    getStudentUseCase: dependencies.useCases.getStudentUseCase,
-    updateStudentUseCase: dependencies.useCases.updateStudentUseCase,
-    deleteStudentUseCase: dependencies.useCases.deleteStudentUseCase,
+    createStudentCommandHandler: dependencies.commandHandlers.createStudentCommandHandler,
+    updateStudentCommandHandler: dependencies.commandHandlers.updateStudentCommandHandler,
+    deleteStudentCommandHandler: dependencies.commandHandlers.deleteStudentCommandHandler,
+    listStudentsQueryHandler: dependencies.queryHandlers.listStudentsQueryHandler,
+    getStudentQueryHandler: dependencies.queryHandlers.getStudentQueryHandler,
   }));
 
   app.use('/api/sessions', requireAuth, createSessionsRouter({
-    createSessionUseCase: dependencies.useCases.createSessionUseCase,
-    listSessionsUseCase: dependencies.useCases.listSessionsUseCase,
-    getSessionUseCase: dependencies.useCases.getSessionUseCase,
-    updateSessionUseCase: dependencies.useCases.updateSessionUseCase,
-    changeSessionStatusUseCase: dependencies.useCases.changeSessionStatusUseCase,
-    deleteSessionUseCase: dependencies.useCases.deleteSessionUseCase,
+    createSessionCommandHandler: dependencies.commandHandlers.createSessionCommandHandler,
+    updateSessionCommandHandler: dependencies.commandHandlers.updateSessionCommandHandler,
+    changeSessionStatusCommandHandler: dependencies.commandHandlers.changeSessionStatusCommandHandler,
+    deleteSessionCommandHandler: dependencies.commandHandlers.deleteSessionCommandHandler,
+    listSessionsQueryHandler: dependencies.queryHandlers.listSessionsQueryHandler,
+    getSessionQueryHandler: dependencies.queryHandlers.getSessionQueryHandler,
   }));
 
   app.use((req, res) => {
