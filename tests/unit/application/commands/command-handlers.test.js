@@ -1,23 +1,23 @@
 const {
     RegisterTutorCommand,
     RegisterTutorCommandHandler,
-  } = require('../../../../src/application/commands/auth');
+  } = require('../../../../src/modules/core/application/commands/auth');
   const {
     CreateStudentCommand,
     CreateStudentCommandHandler,
     DeleteStudentCommand,
     DeleteStudentCommandHandler,
-  } = require('../../../../src/application/commands/students');
+  } = require('../../../../src/modules/core/application/commands/students');
   const {
     CreateSessionCommand,
     CreateSessionCommandHandler,
-  } = require('../../../../src/application/commands/sessions');
+  } = require('../../../../src/modules/core/application/commands/sessions');
   
   const { UserFactory, StudentFactory, SessionFactory } = require('../../../../src/domain/factories');
-  const User = require('../../../../src/domain/entities/User');
-  const Student = require('../../../../src/domain/entities/Student');
-  const Session = require('../../../../src/domain/entities/Session');
-  const ConflictError = require('../../../../src/domain/errors/ConflictError');
+  const User = require('../../../../src/modules/core/domain/entities/User');
+  const Student = require('../../../../src/modules/core/domain/entities/Student');
+  const Session = require('../../../../src/modules/core/domain/entities/Session');
+  const ConflictError = require('../../../../src/modules/core/domain/errors/ConflictError');
   
   function createPasswordHasher() {
     return {

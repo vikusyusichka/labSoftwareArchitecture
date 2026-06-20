@@ -1,13 +1,19 @@
 const express = require('express');
 const {
+  commands,
+  queries,
+} = require('../../../modules/core/public-api');
+
+const {
   CreateStudentCommand,
   UpdateStudentCommand,
   DeleteStudentCommand,
-} = require('../../../application/commands/students');
+} = commands.students;
+
 const {
   ListStudentsQuery,
   GetStudentQuery,
-} = require('../../../application/queries/students');
+} = queries.students;
 
 function createStudentsRouter({
   createStudentCommandHandler,

@@ -1,21 +1,21 @@
 const {
     CreateStudentCommand,
     CreateStudentCommandHandler,
-  } = require('../../../src/application/commands/students');
+  } = require('../../../src/modules/core/application/commands/students');
   
   const {
     CreateSessionCommand,
     CreateSessionCommandHandler,
-  } = require('../../../src/application/commands/sessions');
+  } = require('../../../src/modules/core/application/commands/sessions');
   
-  const { StudentFactory, SessionFactory } = require('../../../src/domain/factories');
-  const Student = require('../../../src/domain/entities/Student');
-  const Session = require('../../../src/domain/entities/Session');
+  const { StudentFactory, SessionFactory } = require('../../../src/modules/core/domain/factories');
+  const Student = require('../../../src/modules/core/domain/entities/Student');
+  const Session = require('../../../src/modules/core/domain/entities/Session');
   
-  const InMemoryNotificationService = require('../../../src/notifications/InMemoryNotificationService');
-  const InProcessEventBus = require('../../../src/infrastructure/events/InProcessEventBus');
-  const NotificationEventSubscriber = require('../../../src/notifications/subscribers/NotificationEventSubscriber');
-  const { StudentCreatedEvent } = require('../../../src/application/events');
+  const InMemoryNotificationService = require('../../../src/modules/core/notifications/InMemoryNotificationService');
+  const InProcessEventBus = require('../../../src/modules/core/infrastructure/events/InProcessEventBus');
+  const NotificationEventSubscriber = require('../../../src/modules/core/notifications/subscribers/NotificationEventSubscriber');
+  const { StudentCreatedEvent } = require('../../../src/modules/core/application/events');
   
   describe('Notification communication', () => {
     test('synchronous notification waits for side component', async () => {

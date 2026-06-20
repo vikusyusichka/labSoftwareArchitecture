@@ -1,6 +1,6 @@
-const { UserFactory, StudentFactory, SessionFactory } = require('../../../src/domain/factories');
-const ConflictError = require('../../../src/domain/errors/ConflictError');
-const NotFoundError = require('../../../src/domain/errors/NotFoundError');
+const { UserFactory, StudentFactory, SessionFactory } = require('../../../src/modules/core/domain/factories');
+const ConflictError = require('../../../src/modules/core/domain/errors/ConflictError');
+const NotFoundError = require('../../../src/modules/core/domain/errors/NotFoundError');
 
 function createPasswordHasher() {
   return {

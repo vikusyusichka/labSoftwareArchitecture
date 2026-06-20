@@ -1,6 +1,6 @@
-const Email = require('../../../src/domain/value-objects/Email');
-const TimeRange = require('../../../src/domain/value-objects/TimeRange');
-const ValidationError = require('../../../src/domain/errors/ValidationError');
+const Email = require('../../../src/modules/core/domain/value-objects/Email');
+const TimeRange = require('../../../src/modules/core/domain/value-objects/TimeRange');
+const ValidationError = require('../../../src/modules/core/domain/errors/ValidationError');
 
 describe('Domain value objects', () => {
   test('Email normalizes valid email', () => {

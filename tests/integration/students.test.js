@@ -4,7 +4,7 @@ const {
   registerAndLogin,
   createStudentViaApi,
 } = require('./helpers');
-const Session = require('../../src/domain/entities/Session');
+const Session = require('../../src/modules/core/domain/entities/Session');
 
 describe('Students API with CQS', () => {
   let app;

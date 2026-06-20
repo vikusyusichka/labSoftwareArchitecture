@@ -1,10 +1,16 @@
 const express = require('express');
 const {
+  commands,
+  queries,
+} = require('../../../modules/core/public-api');
+
+const {
   RegisterTutorCommand,
-} = require('../../../application/commands/auth');
+} = commands.auth;
+
 const {
   LoginTutorQuery,
-} = require('../../../application/queries/auth');
+} = queries.auth;
 
 function createAuthRouter({ registerTutorCommandHandler, loginTutorQueryHandler, requireAuth }) {
   const router = express.Router();

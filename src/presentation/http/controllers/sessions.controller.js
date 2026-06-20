@@ -1,14 +1,20 @@
 const express = require('express');
 const {
+  commands,
+  queries,
+} = require('../../../modules/core/public-api');
+
+const {
   CreateSessionCommand,
   UpdateSessionCommand,
   ChangeSessionStatusCommand,
   DeleteSessionCommand,
-} = require('../../../application/commands/sessions');
+} = commands.sessions;
+
 const {
   ListSessionsQuery,
   GetSessionQuery,
-} = require('../../../application/queries/sessions');
+} = queries.sessions;
 
 function createSessionsRouter({
   createSessionCommandHandler,

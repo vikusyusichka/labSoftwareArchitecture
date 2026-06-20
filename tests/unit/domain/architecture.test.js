@@ -13,7 +13,7 @@ function collectJsFiles(directory) {
 
 describe('Domain architecture', () => {
   test('domain layer does not import infrastructure, presentation, application or framework packages', () => {
-    const domainDir = path.join(__dirname, '../../../src/domain');
+    const domainDir = path.join(__dirname, '../../../src/modules/core/domain');
     const forbiddenPatterns = [
       /require\(['"].*application/,
       /require\(['"].*infrastructure/,
