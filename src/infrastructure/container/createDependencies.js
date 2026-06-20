@@ -1,31 +1,49 @@
 const InMemoryDatabase = require('../persistence/InMemoryDatabase');
+
 const InMemoryUserRepository = require('../persistence/repositories/InMemoryUserRepository');
 const InMemoryStudentRepository = require('../persistence/repositories/InMemoryStudentRepository');
 const InMemorySessionRepository = require('../persistence/repositories/InMemorySessionRepository');
+
+const InMemoryUserReadRepository = require('../persistence/read-repositories/InMemoryUserReadRepository');
+const InMemoryStudentReadRepository = require('../persistence/read-repositories/InMemoryStudentReadRepository');
+const InMemorySessionReadRepository = require('../persistence/read-repositories/InMemorySessionReadRepository');
+
 const BcryptPasswordHasher = require('../security/BcryptPasswordHasher');
 const JwtTokenService = require('../security/JwtTokenService');
 
 const { UserFactory, StudentFactory, SessionFactory } = require('../../domain/factories');
+
 const {
-  RegisterTutorUseCase,
-  LoginTutorUseCase,
-  GetCurrentUserUseCase,
-} = require('../../application/auth');
+  RegisterTutorCommandHandler,
+} = require('../../application/commands/auth');
+
 const {
-  CreateStudentUseCase,
-  ListStudentsUseCase,
-  GetStudentUseCase,
-  UpdateStudentUseCase,
-  DeleteStudentUseCase,
-} = require('../../application/students');
+  CreateStudentCommandHandler,
+  UpdateStudentCommandHandler,
+  DeleteStudentCommandHandler,
+} = require('../../application/commands/students');
+
 const {
-  CreateSessionUseCase,
-  ListSessionsUseCase,
-  GetSessionUseCase,
-  UpdateSessionUseCase,
-  ChangeSessionStatusUseCase,
-  DeleteSessionUseCase,
-} = require('../../application/sessions');
+  CreateSessionCommandHandler,
+  UpdateSessionCommandHandler,
+  ChangeSessionStatusCommandHandler,
+  DeleteSessionCommandHandler,
+} = require('../../application/commands/sessions');
+
+const {
+  LoginTutorQueryHandler,
+  GetCurrentUserQueryHandler,
+} = require('../../application/queries/auth');
+
+const {
+  ListStudentsQueryHandler,
+  GetStudentQueryHandler,
+} = require('../../application/queries/students');
+
+const {
+  ListSessionsQueryHandler,
+  GetSessionQueryHandler,
+} = require('../../application/queries/sessions');
 
 function createDependencies(overrides = {}) {
   const database = overrides.database || new InMemoryDatabase();
@@ -33,52 +51,122 @@ function createDependencies(overrides = {}) {
   const userRepository = overrides.userRepository || new InMemoryUserRepository(database);
   const studentRepository = overrides.studentRepository || new InMemoryStudentRepository(database);
   const sessionRepository = overrides.sessionRepository || new InMemorySessionRepository(database);
+
+  const userReadRepository = overrides.userReadRepository || new InMemoryUserReadRepository(database);
+  const studentReadRepository = overrides.studentReadRepository || new InMemoryStudentReadRepository(database);
+  const sessionReadRepository = overrides.sessionReadRepository || new InMemorySessionReadRepository(database);
+
   const passwordHasher = overrides.passwordHasher || new BcryptPasswordHasher();
   const tokenService = overrides.tokenService || new JwtTokenService();
 
-  const userFactory = overrides.userFactory || new UserFactory({ userRepository, passwordHasher });
+  const userFactory = overrides.userFactory || new UserFactory({
+    userRepository,
+    passwordHasher,
+  });
+
   const studentFactory = overrides.studentFactory || new StudentFactory();
+
   const sessionFactory = overrides.sessionFactory || new SessionFactory({
     studentRepository,
     sessionRepository,
   });
 
-  const useCases = {
-    registerTutorUseCase: new RegisterTutorUseCase({ userFactory, userRepository }),
-    loginTutorUseCase: new LoginTutorUseCase({ userRepository, passwordHasher, tokenService }),
-    getCurrentUserUseCase: new GetCurrentUserUseCase({ userRepository }),
+  const commandHandlers = {
+    registerTutorCommandHandler: new RegisterTutorCommandHandler({
+      userFactory,
+      userRepository,
+    }),
 
-    createStudentUseCase: new CreateStudentUseCase({ studentFactory, studentRepository }),
-    listStudentsUseCase: new ListStudentsUseCase({ studentRepository }),
-    getStudentUseCase: new GetStudentUseCase({ studentRepository }),
-    updateStudentUseCase: new UpdateStudentUseCase({ studentRepository }),
-    deleteStudentUseCase: new DeleteStudentUseCase({ studentRepository, sessionRepository }),
+    createStudentCommandHandler: new CreateStudentCommandHandler({
+      studentFactory,
+      studentRepository,
+    }),
 
-    createSessionUseCase: new CreateSessionUseCase({ sessionFactory, sessionRepository }),
-    listSessionsUseCase: new ListSessionsUseCase({ sessionRepository }),
-    getSessionUseCase: new GetSessionUseCase({ sessionRepository }),
-    updateSessionUseCase: new UpdateSessionUseCase({ sessionRepository, sessionFactory }),
-    changeSessionStatusUseCase: new ChangeSessionStatusUseCase({ sessionRepository }),
-    deleteSessionUseCase: new DeleteSessionUseCase({ sessionRepository }),
+    updateStudentCommandHandler: new UpdateStudentCommandHandler({
+      studentRepository,
+    }),
+
+    deleteStudentCommandHandler: new DeleteStudentCommandHandler({
+      studentRepository,
+      sessionRepository,
+    }),
+
+    createSessionCommandHandler: new CreateSessionCommandHandler({
+      sessionFactory,
+      sessionRepository,
+    }),
+
+    updateSessionCommandHandler: new UpdateSessionCommandHandler({
+      sessionRepository,
+      sessionFactory,
+    }),
+
+    changeSessionStatusCommandHandler: new ChangeSessionStatusCommandHandler({
+      sessionRepository,
+    }),
+
+    deleteSessionCommandHandler: new DeleteSessionCommandHandler({
+      sessionRepository,
+    }),
+  };
+
+  const queryHandlers = {
+    loginTutorQueryHandler: new LoginTutorQueryHandler({
+      userReadRepository,
+      passwordHasher,
+      tokenService,
+    }),
+
+    getCurrentUserQueryHandler: new GetCurrentUserQueryHandler({
+      userReadRepository,
+    }),
+
+    listStudentsQueryHandler: new ListStudentsQueryHandler({
+      studentReadRepository,
+    }),
+
+    getStudentQueryHandler: new GetStudentQueryHandler({
+      studentReadRepository,
+    }),
+
+    listSessionsQueryHandler: new ListSessionsQueryHandler({
+      sessionReadRepository,
+    }),
+
+    getSessionQueryHandler: new GetSessionQueryHandler({
+      sessionReadRepository,
+    }),
   };
 
   return {
     database,
+
     repositories: {
       userRepository,
       studentRepository,
       sessionRepository,
     },
+
+    readRepositories: {
+      userReadRepository,
+      studentReadRepository,
+      sessionReadRepository,
+    },
+
     services: {
       passwordHasher,
     },
+
     tokenService,
+
     factories: {
       userFactory,
       studentFactory,
       sessionFactory,
     },
-    useCases,
+
+    commandHandlers,
+    queryHandlers,
   };
 }
 

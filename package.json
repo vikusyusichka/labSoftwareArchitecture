@@ -1,21 +1,22 @@
 {
     "name": "tutorflow-management-portal-api",
     "version": "1.0.0",
-    "description": "Lab 1 baseline CRUD REST API for TutorFlow management portal.",
+    "description": "TutorFlow REST API with layered architecture and CQS application layer.",
     "main": "src/server.js",
     "scripts": {
       "start": "node src/server.js",
       "dev": "node --watch src/server.js",
       "test": "jest --runInBand",
       "test:domain": "jest tests/unit/domain --runInBand",
-      "test:application": "jest tests/unit/application --runInBand",
+      "test:commands": "jest tests/unit/application/commands --runInBand",
       "test:integration": "jest tests/integration --runInBand"
     },
     "keywords": [
       "express",
       "jwt",
       "crud",
-      "lab1"
+      "cqs",
+      "architecture"
     ],
     "author": "",
     "license": "MIT",
