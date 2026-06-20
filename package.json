@@ -1,7 +1,7 @@
 {
     "name": "tutorflow-management-portal-api",
     "version": "1.0.0",
-    "description": "TutorFlow REST API with layered architecture and CQS application layer.",
+    "description": "TutorFlow REST API with layered architecture, CQS and sync/async component communication.",
     "main": "src/server.js",
     "scripts": {
       "start": "node src/server.js",
@@ -9,6 +9,7 @@
       "test": "jest --runInBand",
       "test:domain": "jest tests/unit/domain --runInBand",
       "test:commands": "jest tests/unit/application/commands --runInBand",
+      "test:communication": "jest tests/unit/communication --runInBand",
       "test:integration": "jest tests/integration --runInBand"
     },
     "keywords": [
@@ -16,6 +17,7 @@
       "jwt",
       "crud",
       "cqs",
+      "events",
       "architecture"
     ],
     "author": "",
