@@ -1,13 +1,13 @@
 const request = require('supertest');
-const createApp = require('../../src/app');
-const { resetDatabase, createSession } = require('../../src/repositories/db');
-const { registerAndLogin, createStudentViaApi } = require('./helpers');
-
-const app = createApp();
+const { createTestContext, registerAndLogin, createStudentViaApi } = require('./helpers');
+const Session = require('../../src/domain/entities/Session');
 
 describe('Students API', () => {
+  let app;
+  let dependencies;
+
   beforeEach(() => {
-    resetDatabase();
+    ({ app, dependencies } = createTestContext());
   });
 
   test('requires authentication', async () => {
@@ -98,13 +98,13 @@ describe('Students API', () => {
     const { token, user } = await registerAndLogin(app);
     const student = await createStudentViaApi(app, token);
 
-    createSession({
+    await dependencies.repositories.sessionRepository.save(new Session({
       tutorId: user.id,
       studentId: student.id,
       startsAt: '2035-07-01T10:00:00.000Z',
       endsAt: '2035-07-01T11:00:00.000Z',
       topic: 'Geometry',
-    });
+    }));
 
     const response = await request(app)
       .delete(`/api/students/${student.id}`)

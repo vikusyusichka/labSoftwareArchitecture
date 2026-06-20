@@ -1,11 +1,12 @@
 const request = require('supertest');
-const createApp = require('../../src/app');
-const { resetDatabase, createSession } = require('../../src/repositories/db');
-const { registerAndLogin, createStudentViaApi } = require('./helpers');
+const {
+  createTestContext,
+  registerAndLogin,
+  createStudentViaApi,
+  createPastSession,
+} = require('./helpers');
 
-const app = createApp();
-
-async function createAuthorizedStudent() {
+async function createAuthorizedStudent(app) {
   const auth = await registerAndLogin(app);
   const student = await createStudentViaApi(app, auth.token);
 
@@ -13,8 +14,11 @@ async function createAuthorizedStudent() {
 }
 
 describe('Sessions API', () => {
+  let app;
+  let dependencies;
+
   beforeEach(() => {
-    resetDatabase();
+    ({ app, dependencies } = createTestContext());
   });
 
   test('requires authentication', async () => {
@@ -24,7 +28,7 @@ describe('Sessions API', () => {
   });
 
   test('creates a session', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const response = await request(app)
       .post('/api/sessions')
@@ -46,7 +50,7 @@ describe('Sessions API', () => {
   });
 
   test('rejects past session', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const response = await request(app)
       .post('/api/sessions')
@@ -78,7 +82,7 @@ describe('Sessions API', () => {
   });
 
   test('rejects overlapping session', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     await request(app)
       .post('/api/sessions')
@@ -104,7 +108,7 @@ describe('Sessions API', () => {
   });
 
   test('filters sessions by studentId', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const secondStudent = await createStudentViaApi(app, token, {
       fullName: 'Second Student',
@@ -140,7 +144,7 @@ describe('Sessions API', () => {
   });
 
   test('updates session topic', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const created = await request(app)
       .post('/api/sessions')
@@ -162,7 +166,7 @@ describe('Sessions API', () => {
   });
 
   test('does not complete future session', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const created = await request(app)
       .post('/api/sessions')
@@ -183,14 +187,10 @@ describe('Sessions API', () => {
   });
 
   test('completes past session and prevents cancelling it later', async () => {
-    const { token, user, student } = await createAuthorizedStudent();
-
-    const session = createSession({
+    const { token, user, student } = await createAuthorizedStudent(app);
+    const session = await createPastSession(dependencies, {
       tutorId: user.id,
       studentId: student.id,
-      startsAt: '2020-07-01T10:00:00.000Z',
-      endsAt: '2020-07-01T11:00:00.000Z',
-      topic: 'Old lesson',
     });
 
     const completed = await request(app)
@@ -210,7 +210,7 @@ describe('Sessions API', () => {
   });
 
   test('deletes session', async () => {
-    const { token, student } = await createAuthorizedStudent();
+    const { token, student } = await createAuthorizedStudent(app);
 
     const created = await request(app)
       .post('/api/sessions')

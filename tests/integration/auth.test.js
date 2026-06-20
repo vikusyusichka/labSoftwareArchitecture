@@ -1,12 +1,11 @@
 const request = require('supertest');
-const createApp = require('../../src/app');
-const { resetDatabase } = require('../../src/repositories/db');
-
-const app = createApp();
+const { createTestContext } = require('./helpers');
 
 describe('Auth API', () => {
+  let app;
+
   beforeEach(() => {
-    resetDatabase();
+    ({ app } = createTestContext());
   });
 
   test('registers a tutor', async () => {
