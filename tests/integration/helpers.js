@@ -17,16 +17,21 @@ async function registerAndLogin(app, user = {}) {
     fullName: user.fullName || 'Alex Rivera',
   };
 
-  await request(app).post('/api/auth/register').send(payload);
+  const registerResponse = await request(app)
+    .post('/api/auth/register')
+    .send(payload);
 
-  const loginResponse = await request(app).post('/api/auth/login').send({
-    email: payload.email,
-    password: payload.password,
-  });
+  const loginResponse = await request(app)
+    .post('/api/auth/login')
+    .send({
+      email: payload.email,
+      password: payload.password,
+    });
 
   return {
     token: loginResponse.body.token,
     user: loginResponse.body.user,
+    id: registerResponse.body.id,
   };
 }
 
@@ -40,7 +45,20 @@ async function createStudentViaApi(app, token, payload = {}) {
       email: payload.email || 'egor@example.com',
     });
 
-  return response.body.student;
+  return {
+    id: response.body.id,
+  };
+}
+
+async function createSessionViaApi(app, token, payload) {
+  const response = await request(app)
+    .post('/api/sessions')
+    .set('Authorization', `Bearer ${token}`)
+    .send(payload);
+
+  return {
+    id: response.body.id,
+  };
 }
 
 async function createPastSession(dependencies, { tutorId, studentId }) {
@@ -60,5 +78,6 @@ module.exports = {
   createTestContext,
   registerAndLogin,
   createStudentViaApi,
+  createSessionViaApi,
   createPastSession,
 };

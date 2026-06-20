@@ -1,14 +1,14 @@
 const request = require('supertest');
-const { createTestContext } = require('./helpers');
+const { createTestContext, registerAndLogin } = require('./helpers');
 
-describe('Auth API', () => {
+describe('Auth API with CQS', () => {
   let app;
 
   beforeEach(() => {
     ({ app } = createTestContext());
   });
 
-  test('registers a tutor', async () => {
+  test('register command returns only created user id', async () => {
     const response = await request(app)
       .post('/api/auth/register')
       .send({
@@ -18,13 +18,7 @@ describe('Auth API', () => {
       });
 
     expect(response.status).toBe(201);
-    expect(response.body.user).toMatchObject({
-      id: 1,
-      email: 'alex@example.com',
-      fullName: 'Alex Rivera',
-      role: 'tutor',
-    });
-    expect(response.body.user.passwordHash).toBeUndefined();
+    expect(response.body).toEqual({ id: 1 });
   });
 
   test('rejects duplicate email', async () => {
@@ -43,7 +37,7 @@ describe('Auth API', () => {
     expect(response.status).toBe(409);
   });
 
-  test('logs in and returns JWT token', async () => {
+  test('login query returns token and user read model', async () => {
     await request(app).post('/api/auth/register').send({
       email: 'alex@example.com',
       password: 'secret1',
@@ -57,6 +51,13 @@ describe('Auth API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.token).toEqual(expect.any(String));
+    expect(response.body.user).toMatchObject({
+      id: 1,
+      email: 'alex@example.com',
+      fullName: 'Alex Rivera',
+      role: 'tutor',
+    });
+    expect(response.body.user.passwordHash).toBeUndefined();
   });
 
   test('rejects wrong password', async () => {
@@ -74,7 +75,24 @@ describe('Auth API', () => {
     expect(response.status).toBe(401);
   });
 
-  test('protects current user endpoint', async () => {
+  test('current user query is protected and returns read model', async () => {
+    const { token } = await registerAndLogin(app);
+
+    const response = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toMatchObject({
+      id: 1,
+      email: 'alex@example.com',
+      fullName: 'Alex Rivera',
+      role: 'tutor',
+    });
+    expect(response.body.user.passwordHash).toBeUndefined();
+  });
+
+  test('protects current user endpoint without token', async () => {
     const response = await request(app).get('/api/auth/me');
 
     expect(response.status).toBe(401);

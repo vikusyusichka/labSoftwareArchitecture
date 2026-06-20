@@ -1,8 +1,12 @@
 const request = require('supertest');
-const { createTestContext, registerAndLogin, createStudentViaApi } = require('./helpers');
+const {
+  createTestContext,
+  registerAndLogin,
+  createStudentViaApi,
+} = require('./helpers');
 const Session = require('../../src/domain/entities/Session');
 
-describe('Students API', () => {
+describe('Students API with CQS', () => {
   let app;
   let dependencies;
 
@@ -16,7 +20,7 @@ describe('Students API', () => {
     expect(response.status).toBe(401);
   });
 
-  test('creates a student', async () => {
+  test('create student command returns only id', async () => {
     const { token } = await registerAndLogin(app);
 
     const response = await request(app)
@@ -29,8 +33,20 @@ describe('Students API', () => {
       });
 
     expect(response.status).toBe(201);
+    expect(response.body).toEqual({ id: 1 });
+  });
+
+  test('student detail query returns read model', async () => {
+    const { token } = await registerAndLogin(app);
+    const student = await createStudentViaApi(app, token);
+
+    const response = await request(app)
+      .get(`/api/students/${student.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
     expect(response.body.student).toMatchObject({
-      id: 1,
+      id: student.id,
       fullName: 'Egor Petrov',
       subject: 'Math',
       email: 'egor@example.com',
@@ -54,7 +70,7 @@ describe('Students API', () => {
     expect(response.status).toBe(400);
   });
 
-  test('returns only current tutor students', async () => {
+  test('list students query returns only current tutor read models', async () => {
     const tutorOne = await registerAndLogin(app, { email: 'one@example.com' });
     const tutorTwo = await registerAndLogin(app, { email: 'two@example.com' });
 
@@ -67,20 +83,29 @@ describe('Students API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.students).toHaveLength(1);
-    expect(response.body.students[0].fullName).toBe('Student One');
+    expect(response.body.students[0]).toMatchObject({
+      fullName: 'Student One',
+      subject: 'Math',
+    });
   });
 
-  test('updates a student', async () => {
+  test('update student command returns only id and query shows updated data', async () => {
     const { token } = await registerAndLogin(app);
     const student = await createStudentViaApi(app, token);
 
-    const response = await request(app)
+    const updateResponse = await request(app)
       .patch(`/api/students/${student.id}`)
       .set('Authorization', `Bearer ${token}`)
       .send({ subject: 'English' });
 
-    expect(response.status).toBe(200);
-    expect(response.body.student.subject).toBe('English');
+    expect(updateResponse.status).toBe(200);
+    expect(updateResponse.body).toEqual({ id: student.id });
+
+    const getResponse = await request(app)
+      .get(`/api/students/${student.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(getResponse.body.student.subject).toBe('English');
   });
 
   test('deletes a student without future sessions', async () => {
