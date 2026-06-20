@@ -2,6 +2,7 @@ const express = require('express');
 const createAuthRouter = require('./controllers/auth.controller');
 const createStudentsRouter = require('./controllers/students.controller');
 const createSessionsRouter = require('./controllers/sessions.controller');
+const createAnalyticsRouter = require('./controllers/analytics.controller');
 const createAuthMiddleware = require('./middleware/auth.middleware');
 const errorMiddleware = require('./errors/error.middleware');
 
@@ -9,8 +10,8 @@ function createHttpApp(dependencies) {
   const app = express();
 
   const requireAuth = createAuthMiddleware({
-    tokenService: dependencies.tokenService,
-    getCurrentUserQueryHandler: dependencies.queryHandlers.getCurrentUserQueryHandler,
+    tokenService: dependencies.core.tokenService,
+    getCurrentUserQueryHandler: dependencies.core.queryHandlers.getCurrentUserQueryHandler,
   });
 
   app.use(express.json());
@@ -20,26 +21,31 @@ function createHttpApp(dependencies) {
   });
 
   app.use('/api/auth', createAuthRouter({
-    registerTutorCommandHandler: dependencies.commandHandlers.registerTutorCommandHandler,
-    loginTutorQueryHandler: dependencies.queryHandlers.loginTutorQueryHandler,
+    registerTutorCommandHandler: dependencies.core.commandHandlers.registerTutorCommandHandler,
+    loginTutorQueryHandler: dependencies.core.queryHandlers.loginTutorQueryHandler,
     requireAuth,
   }));
 
   app.use('/api/students', requireAuth, createStudentsRouter({
-    createStudentCommandHandler: dependencies.commandHandlers.createStudentCommandHandler,
-    updateStudentCommandHandler: dependencies.commandHandlers.updateStudentCommandHandler,
-    deleteStudentCommandHandler: dependencies.commandHandlers.deleteStudentCommandHandler,
-    listStudentsQueryHandler: dependencies.queryHandlers.listStudentsQueryHandler,
-    getStudentQueryHandler: dependencies.queryHandlers.getStudentQueryHandler,
+    createStudentCommandHandler: dependencies.core.commandHandlers.createStudentCommandHandler,
+    updateStudentCommandHandler: dependencies.core.commandHandlers.updateStudentCommandHandler,
+    deleteStudentCommandHandler: dependencies.core.commandHandlers.deleteStudentCommandHandler,
+    listStudentsQueryHandler: dependencies.core.queryHandlers.listStudentsQueryHandler,
+    getStudentQueryHandler: dependencies.core.queryHandlers.getStudentQueryHandler,
   }));
 
   app.use('/api/sessions', requireAuth, createSessionsRouter({
-    createSessionCommandHandler: dependencies.commandHandlers.createSessionCommandHandler,
-    updateSessionCommandHandler: dependencies.commandHandlers.updateSessionCommandHandler,
-    changeSessionStatusCommandHandler: dependencies.commandHandlers.changeSessionStatusCommandHandler,
-    deleteSessionCommandHandler: dependencies.commandHandlers.deleteSessionCommandHandler,
-    listSessionsQueryHandler: dependencies.queryHandlers.listSessionsQueryHandler,
-    getSessionQueryHandler: dependencies.queryHandlers.getSessionQueryHandler,
+    createSessionCommandHandler: dependencies.core.commandHandlers.createSessionCommandHandler,
+    updateSessionCommandHandler: dependencies.core.commandHandlers.updateSessionCommandHandler,
+    changeSessionStatusCommandHandler: dependencies.core.commandHandlers.changeSessionStatusCommandHandler,
+    deleteSessionCommandHandler: dependencies.core.commandHandlers.deleteSessionCommandHandler,
+    listSessionsQueryHandler: dependencies.core.queryHandlers.listSessionsQueryHandler,
+    getSessionQueryHandler: dependencies.core.queryHandlers.getSessionQueryHandler,
+  }));
+
+  app.use('/api/analytics', requireAuth, createAnalyticsRouter({
+    getTutorAnalyticsSummaryQueryHandler:
+      dependencies.analytics.queryHandlers.getTutorAnalyticsSummaryQueryHandler,
   }));
 
   app.use((req, res) => {
