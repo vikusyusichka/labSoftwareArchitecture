@@ -11,6 +11,7 @@ const InMemorySessionReadRepository = require('../persistence/read-repositories/
 const BcryptPasswordHasher = require('../security/BcryptPasswordHasher');
 const JwtTokenService = require('../security/JwtTokenService');
 
+const { InMemoryNotificationService } = require('../../notifications');
 const { UserFactory, StudentFactory, SessionFactory } = require('../../domain/factories');
 
 const {
@@ -59,6 +60,9 @@ function createDependencies(overrides = {}) {
   const passwordHasher = overrides.passwordHasher || new BcryptPasswordHasher();
   const tokenService = overrides.tokenService || new JwtTokenService();
 
+  const notificationService = overrides.notificationService
+    || new InMemoryNotificationService(overrides.notificationOptions || {});
+
   const userFactory = overrides.userFactory || new UserFactory({
     userRepository,
     passwordHasher,
@@ -94,6 +98,7 @@ function createDependencies(overrides = {}) {
     createSessionCommandHandler: new CreateSessionCommandHandler({
       sessionFactory,
       sessionRepository,
+      notificationService,
     }),
 
     updateSessionCommandHandler: new UpdateSessionCommandHandler({
@@ -163,6 +168,10 @@ function createDependencies(overrides = {}) {
       userFactory,
       studentFactory,
       sessionFactory,
+    },
+
+    notifications: {
+      notificationService,
     },
 
     commandHandlers,

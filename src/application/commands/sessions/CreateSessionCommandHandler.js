@@ -1,7 +1,9 @@
 class CreateSessionCommandHandler {
-    constructor({ sessionFactory, sessionRepository }) {
+    constructor({ sessionFactory, sessionRepository, notificationService = null }) {
       this.sessionFactory = sessionFactory;
       this.sessionRepository = sessionRepository;
+      this.notificationService = notificationService;
+      this.lastNotificationError = null;
     }
   
     async execute(command) {
@@ -14,6 +16,28 @@ class CreateSessionCommandHandler {
       });
   
       const savedSession = await this.sessionRepository.save(session);
+  
+      if (this.notificationService) {
+        try {
+          await this.notificationService.sendTutorNotification({
+            tutorId: savedSession.tutorId,
+            type: 'SESSION_SCHEDULED',
+            title: 'New session scheduled',
+            body: `Session "${savedSession.topic || 'Untitled session'}" was scheduled.`,
+            entityId: savedSession.id,
+            idempotencyKey: `session-scheduled:${savedSession.id}`,
+            data: {
+              sessionId: savedSession.id,
+              studentId: savedSession.studentId,
+              startsAt: savedSession.timeRange.startsAt,
+              endsAt: savedSession.timeRange.endsAt,
+              topic: savedSession.topic,
+            },
+          });
+        } catch (error) {
+          this.lastNotificationError = error;
+        }
+      }
   
       return { id: savedSession.id };
     }
